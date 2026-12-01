@@ -1,0 +1,31 @@
+---
+import Logo from "./Logo.astro";
+import { href, PAGES } from "../lib/paths.js";
+---
+<footer class="site">
+  <div class="in cols">
+    <div>
+      <a class="brand" href={href()} style="font-size:1.35rem"><Logo size={30} />DonorBridge</a>
+      <p>Matching kidney donor pairs into swaps and rings, explained and run in your browser. A student project, not a clinical tool. Every family on this site is simulated.</p>
+    </div>
+    <div>
+      <span class="label">Explore</span>
+      <ul>
+        <li><a href={href()}>Home</a></li>
+        {PAGES.map(p => <li><a href={href(p.slug)}>{p.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <span class="label">Project</span>
+      <ul>
+        <li><a href="https://github.com/Vasumitra-Gajbhiye/DonorBridge" target="_blank" rel="noopener">Source on GitHub ↗</a></li>
+        <li><a href={href("research/#solvers")}>How the solvers work</a></li>
+        <li><a href={href("about/#sources")}>Sources</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="in base">
+    <span>DonorBridge · 2026 · Blood-group colours follow blood-bag labels.</span>
+    <a href="#main">Back to top ↑</a>
+  </div>
+</footer>

@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { href } from "../lib/paths.js";
+---
+<Base title="Page not found" description="This page doesn't exist on the DonorBridge site.">
+  <PageHead kicker="404" n="404">
+    <Fragment slot="title">This page has <em>no match</em></Fragment>
+    <Fragment slot="lede">The link may be old, or the address mistyped. Everything on the site is one click from home.</Fragment>
+  </PageHead>
+  <section class="block flush">
+    <div class="in actions" style="margin-top:0">
+      <a class="btn" href={href()}>Back to home <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn line" href={href("match-board/")}>Open the match board</a>
+    </div>
+  </section>
+</Base>

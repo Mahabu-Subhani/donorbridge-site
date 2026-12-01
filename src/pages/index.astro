@@ -1,0 +1,87 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, PAGES } from "../lib/paths.js";
+
+// The statement lights up word by word as it scrolls past; "trade donors" carries the accent.
+const parts: [string, boolean][] = [
+  ["A willing donor who doesn't match isn't the end of the road. When two or three families are stuck the same way, they can", false],
+  ["trade donors,", true],
+  ["and every patient gets a kidney that fits. DonorBridge works out which trades to make.", false],
+];
+const words = parts.flatMap(([text, em]) => text.split(" ").map(w => ({ w, em })));
+---
+<Base description="Kidney paired exchange, explained. See how donor swaps and rings work, and run four matching solvers on simulated pools in your browser.">
+  <section class="hero">
+    <svg class="depth" viewBox="0 0 1000 1000" aria-hidden="true"><circle cx="500" cy="500" r="490" opacity=".45"></circle><circle cx="500" cy="500" r="380" opacity=".7"></circle><circle cx="500" cy="500" r="270"></circle></svg>
+    <div class="in" style="position:relative">
+      <svg class="stage" id="heroSvg" viewBox="0 0 520 470" role="img" aria-label="Three families in a ring: each donor gives to the next family's patient, three transplants"></svg>
+      <div class="copy">
+        <span class="label kicker">Kidney paired exchange · India</span>
+        <h1><span class="line"><span>Your donor can't give to you.</span></span><span class="line"><span><em>Someone else's can.</em></span></span></h1>
+        <div class="ctas">
+          <a class="btn" href={href("match-board/")}>Open the match board <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn line" href={href("how-it-works/")}>See how a swap works</a>
+        </div>
+      </div>
+    </div>
+    <div class="cue label" aria-hidden="true"><i></i>Scroll</div>
+  </section>
+
+  <section class="block">
+    <div class="in">
+      <span class="label">The idea</span>
+      <p class="statement">{words.map(({ w, em }) => <><span class:list={["w", { em }]}>{w}</span>{" "}</>)}</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="in">
+      <div class="head">
+        <div><span class="label">Explore</span><h2>Start anywhere</h2></div>
+        <p>Each page stands on its own. Read them in order for the whole story, or go straight to the match board and play.</p>
+      </div>
+      <ul class="index">
+        {PAGES.map(p => (
+          <li>
+            <a href={href(p.slug)}>
+              <span class="n">{p.n}</span>
+              <span class="t">{p.title}</span>
+              <span class="d">{p.blurb}</span>
+              <span class="a" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="in">
+      <div class="head">
+        <div><span class="label">Why now</span><h2>India just opened the door to bigger rings</h2></div>
+        <p>Swaps already happen in India, mostly as two-family pairs inside one hospital. Through 2025 and 2026, the courts and the national registry both moved.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="big num">1,839</span><p>kidney and liver exchanges recorded at 65 Indian centres.</p><a href="https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" target="_blank" rel="noopener">Kute et al., Lancet Regional Health SE Asia, 2025 ↗</a></div>
+        <div class="fact"><span class="big num">70.7%<small> of living donors</small></span><p>were women in 2025, but women were only 22.7% of recipients.</p><a href="https://thesouthfirst.com/health/keralam-and-delhi-different-states-same-story-women-donate-more-kidneys-but-receive-fewer/" target="_blank" rel="noopener">The South First, NOTTO data ↗</a></div>
+      </div>
+      <div class="actions" style="margin-top:36px"><a class="btn line" href={href("about/")}>Read the full timeline <span class="arr" aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { FAMS, geo, markerDefs, tagSvg, reduceMotion } from "../lib/ring.js";
+
+  const cx = 260, cy = 240, r = 168, g = geo(cx, cy, r);
+  let s = markerDefs("hm");
+  s += `<g class="ring glow">${[[-66, 6], [54, 126], [174, 246]].map(([a, b]) => `<path class="arc" pathLength="1" d="${g.arc(a, b, r + 8)}"/>`).join("")}</g>`;
+  FAMS.forEach(([d, don, pat, nm]) => { const [x, y] = g.at(d as number); s += tagSvg(x, y, don, pat, nm); });
+  s += `<g class="readout"><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="760" font-size="84" letter-spacing="-3" fill="var(--paper)">3</text>
+    <text x="${cx}" y="${cy + 44}" text-anchor="middle" font-family="var(--f-mono)" font-size="12" letter-spacing="1" fill="var(--mist)">TRANSPLANTS, ONE RING</text></g>`;
+  const svg = document.getElementById("heroSvg")!;
+  svg.innerHTML = s;
+  // arrowheads arrive once each arc has finished drawing (the CSS draw takes 1.1 s plus its stagger)
+  const heads = () => svg.querySelectorAll(".arc").forEach(a => a.setAttribute("marker-end", "url(#hm)"));
+  reduceMotion ? heads() : setTimeout(heads, 1250);
+</script>

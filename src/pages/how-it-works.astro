@@ -1,0 +1,135 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import NextLink from "../components/NextLink.astro";
+---
+<Base title="How it works" description="How a kidney swap works, in five steps: three blocked transplants, a two-family swap, a three-family ring, a failed test, and planning for failure.">
+  <PageHead kicker="01 · How it works" n="01">
+    <Fragment slot="title">How a kidney swap <em>works</em></Fragment>
+    <Fragment slot="lede">Five steps, from three blocked transplants to a ring that plans for failure. Keep scrolling and the picture plays each step for you.</Fragment>
+  </PageHead>
+
+  <section class="story" aria-label="How a swap works, step by step">
+    <div class="track" id="track">
+      <div class="sticky" id="sticky">
+        <div class="in">
+          <div class="numeral" id="numeral" aria-hidden="true">01</div>
+          <div class="caption" id="caption" aria-live="polite">
+            <span class="label step" id="capStep">01 / 05 · How a swap works</span>
+            <div id="capBody"><h3></h3><p></p></div>
+            <div class="ticks" id="ticks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="stagebox"><svg id="stageSvg" viewBox="0 0 640 560" role="img" aria-label="Three families exchanging donors"></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="in">
+      <div class="head">
+        <div><span class="label">Glossary</span><h2>Words you'll see on this site</h2></div>
+        <p>The same few ideas come up on every page. Here they are in plain language.</p>
+      </div>
+      <dl class="glossary">
+        <div><dt>Pair</dt><dd>A patient who needs a kidney, and a relative or friend who is willing to give one to them.</dd></div>
+        <div><dt>Swap</dt><dd>Two pairs trade donors, so each patient gets a kidney that fits. Two transplants, done on the same day.</dd></div>
+        <div><dt>Ring</dt><dd>Three pairs in a loop, each donor giving to the next pair's patient. DonorBridge allows rings of up to three.</dd></div>
+        <div><dt>Blood group</dt><dd>An O donor can give to anyone. A gives to A and AB, B to B and AB, and AB only to AB.</dd></div>
+        <div><dt>Antibodies</dt><dd>Some patients carry antibodies that would reject many kidneys. On the match board, fewer arrows point to them.</dd></div>
+        <div><dt>Final crossmatch</dt><dd>A lab test just before surgery. If it fails, that transplant can't go ahead, and neither can the rest of its ring.</dd></div>
+        <div><dt>Pass rate</dt><dd>The chance that one final crossmatch passes, written <span class="num">p</span>. The match board lets you change it.</dd></div>
+        <div><dt>Expected transplants</dt><dd>A ring's size times the chance every test in it passes. A ring of three is worth <span class="num">3p³</span>, a swap <span class="num">2p²</span>.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <NextLink slug="match-board/" />
+</Base>
+
+<script>
+  import { FAMS, geo, markerDefs, tagSvg, reduceMotion, clamp01, ease } from "../lib/ring.js";
+
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
+  const SCENES = [
+    { t: "Three families, three blocked transplants", b: "Each patient has a willing donor at home. Two can't give because of blood group. The third matches on blood group, but the patient's antibodies would reject the kidney.", read: ["0", "transplants"] },
+    { t: "Two families trade donors", b: "Family 1's B donor fits family 2's B patient, and family 2's A donor fits family 1's A patient. Cross them over: two transplants. Family 3 still waits.", read: ["2", "transplants"] },
+    { t: "Three families close a ring", b: "Pass the kidneys one step around and family 3 is in too. All three operations happen at once, so nobody can back out after their own patient is treated.", read: ["3", "transplants"] },
+    { t: "The night before, one test fails", b: "Every pairing gets a final crossmatch just before surgery. If any one fails, every operation in that ring stops. Three planned transplants become zero.", read: ["0", "ring cancelled"] },
+    { t: "So DonorBridge plans for failure", b: "If each test passes with chance p, the ring is worth 3p³ transplants and the swap 2p². Below p = ⅔ the safer swap is worth more, and DonorBridge picks it.", read: ["0.72", "expected at p = 0.6"] }
+  ];
+  const ST = { cx: 320, cy: 290, r: 186 };
+
+  function buildStage() {
+    const g = geo(ST.cx, ST.cy, ST.r), ro = ST.r + 8, ri = ST.r - 46;
+    let s = markerDefs("sm");
+    s += `<circle class="guide" cx="${ST.cx}" cy="${ST.cy}" r="${ro}"/>`;
+    s += `<g id="swapG" class="glow"><path id="sw1" class="arc" pathLength="1" d="${g.arc(-66, 6, ro)}"/><path id="sw2" class="arc" pathLength="1" d="${g.arc(14, -58, ri, 0)}"/></g>`;
+    s += `<g id="ringG" class="glow">${[[-66, 6], [54, 126], [174, 246]].map(([a, b], i) => `<path id="rg${i}" class="arc" pathLength="1" d="${g.arc(a, b, ro)}"/>`).join("")}</g>`;
+    const [fx, fy] = g.at(210, ro);
+    s += `<g id="failMark" opacity="0"><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="20" fill="var(--night)" stroke="var(--coral-soft)" stroke-width="2.5"/><path d="M${fx - 7},${fy - 7} L${fx + 7},${fy + 7} M${fx + 7},${fy - 7} L${fx - 7},${fy + 7}" stroke="var(--coral-soft)" stroke-width="3" stroke-linecap="round"/></g>`;
+    FAMS.forEach(([d, don, pat, nm], i) => {
+      const [x, y] = g.at(d as number);
+      s += `<g id="fam${i}" style="transition:opacity 300ms ease, filter 300ms ease">${tagSvg(x, y, don, pat, nm)}</g>`;
+      s += `<g class="blocked" data-i="${i}" style="transition:opacity 250ms ease"><circle cx="${x.toFixed(1)}" cy="${(y + 2).toFixed(1)}" r="14" fill="var(--night-2)" stroke="var(--mist)" stroke-width="1.5"/><path d="M${x - 5},${y - 3} L${x + 5},${y + 7} M${x + 5},${y - 3} L${x - 5},${y + 7}" stroke="var(--mist)" stroke-width="2" stroke-linecap="round"/>
+        <text x="${x.toFixed(1)}" y="${(y + 72).toFixed(1)}" text-anchor="middle" font-family="var(--f-mono)" font-size="11" letter-spacing="1" fill="var(--mist)">${i === 2 ? "ANTIBODIES" : "BLOOD GROUP"}</text></g>`;
+    });
+    const [wx, wy] = g.at(150);
+    s += `<text id="waitLbl" x="${wx.toFixed(1)}" y="${(wy + 72).toFixed(1)}" text-anchor="middle" font-family="var(--f-mono)" font-size="11" letter-spacing="1" fill="var(--coral-soft)" opacity="0">WAITING</text>`;
+    s += `<text id="readNum" x="${ST.cx}" y="${ST.cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="760" font-size="88" letter-spacing="-3" fill="var(--paper)">0</text>`;
+    s += `<text id="readLbl" x="${ST.cx}" y="${ST.cy + 46}" text-anchor="middle" font-family="var(--f-mono)" font-size="12" letter-spacing="1" fill="var(--mist)">TRANSPLANTS</text>`;
+    $("#stageSvg").innerHTML = s;
+  }
+
+  function draw(id: string, t: number, o: { dashed?: boolean } = {}) {
+    const el = document.getElementById(id)!;
+    el.style.opacity = t > 0.001 ? "1" : "0";
+    el.style.strokeDasharray = o.dashed ? "0.022 0.018" : "1";
+    el.style.strokeDashoffset = String(o.dashed ? 0 : (1 - t));
+    el.style.stroke = o.dashed ? "var(--coral-soft)" : "var(--coral)";
+    // the arrowhead only appears once its arc is fully drawn
+    if (!o.dashed && t > 0.97) el.setAttribute("marker-end", "url(#sm)"); else el.removeAttribute("marker-end");
+  }
+
+  function swapIn(el: HTMLElement) { el.classList.remove("fadeswap"); void el.offsetWidth; el.classList.add("fadeswap"); }
+
+  let shown = -1;
+  function renderStory(p: number) {
+    const k = Math.min(4, Math.floor(p * 5)), local = reduceMotion ? 1 : ease(clamp01((p * 5 - k) / 0.5));
+    // arcs are scrubbed by scroll: the drawing explains the step
+    const swapT = k === 1 || k === 4 ? local : 0;
+    draw("sw1", swapT); draw("sw2", clamp01(swapT * 1.4 - 0.2));
+    [0, 1, 2].forEach(i => draw("rg" + i, k === 2 ? clamp01(local * 3 - i) : k === 3 ? 1 : 0, { dashed: k === 3 }));
+    document.getElementById("ringG")!.classList.toggle("glow", k !== 3);
+    document.getElementById("failMark")!.style.opacity = String(k === 3 ? local : 0);
+    document.querySelectorAll<SVGElement>("#stageSvg .blocked").forEach(b => { b.style.opacity = k === 0 ? "1" : "0"; });
+    // a waiting family greys out instead of fading (fading a light tag on night turns it olive)
+    const waiting = k === 1 || k === 4, fam2 = document.getElementById("fam2")!;
+    fam2.style.filter = waiting ? "saturate(0.15) brightness(0.72)" : "none";
+    fam2.style.opacity = waiting ? "0.85" : "1";
+    document.getElementById("waitLbl")!.style.opacity = waiting ? "1" : "0";
+    if (k === shown) return;
+    shown = k;
+    const s = SCENES[k];
+    $("#readNum").textContent = s.read[0];
+    $("#readLbl").textContent = s.read[1].toUpperCase();
+    $("#readLbl").setAttribute("fill", k === 3 ? "var(--coral-soft)" : "var(--mist)");
+    $("#numeral").textContent = "0" + (k + 1);
+    $("#capStep").textContent = `0${k + 1} / 05 · How a swap works`;
+    $("#capBody").innerHTML = `<h3>${s.t}</h3><p>${s.b}</p>`;
+    if (!reduceMotion) { swapIn($("#numeral")); swapIn($("#capBody")); }
+    document.querySelectorAll("#ticks i").forEach((t, i) => t.classList.toggle("on", i <= k));
+  }
+
+  const track = $("#track"), sticky = $("#sticky"), nav = $(".nav");
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const top = track.getBoundingClientRect().top;
+    renderStory(clamp01((nav.offsetHeight - top) / Math.max(1, track.offsetHeight - sticky.offsetHeight)));
+  }
+  buildStage();
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+</script>

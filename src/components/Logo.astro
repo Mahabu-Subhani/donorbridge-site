@@ -1,0 +1,5 @@
+---
+interface Props { size?: number }
+const { size = 26 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--coral)" stroke-width="2"></circle><circle cx="12" cy="3" r="2.6" fill="var(--paper)"></circle><circle cx="19.8" cy="16.5" r="2.6" fill="var(--paper)"></circle><circle cx="4.2" cy="16.5" r="2.6" fill="var(--paper)"></circle></svg>

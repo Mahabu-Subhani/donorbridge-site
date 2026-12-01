@@ -1,0 +1,12 @@
+---
+interface Props { kicker: string; n?: string }
+const { kicker, n } = Astro.props;
+---
+<section class="pagehead">
+  {n && <span class="ghost" aria-hidden="true">{n}</span>}
+  <div class="in">
+    <span class="label">{kicker}</span>
+    <h1><slot name="title" /></h1>
+    <p class="lede"><slot name="lede" /></p>
+  </div>
+</section>
