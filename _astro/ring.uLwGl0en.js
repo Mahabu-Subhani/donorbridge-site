@@ -1,0 +1,9 @@
+var e=matchMedia(`(prefers-reduced-motion: reduce)`).matches,t=e=>Math.max(0,Math.min(1,e)),n=e=>1-(1-e)**3,r=[[-90,`B`,`A`,`Family 1`],[30,`A`,`B`,`Family 2`],[150,`A`,`A`,`Family 3`]];function i(e,t,n){let r=(r,i=n)=>[e+i*Math.cos(r*Math.PI/180),t+i*Math.sin(r*Math.PI/180)];return{at:r,arc:(e,t,n,i=1)=>{let[a,o]=r(e,n),[s,c]=r(t,n);return`M${a.toFixed(1)},${o.toFixed(1)} A${n},${n} 0 0 ${i} ${s.toFixed(1)},${c.toFixed(1)}`}}}function a(e){return`<defs><marker id="${e}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--coral)"/></marker><marker id="${e}-soft" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--coral-soft)"/></marker></defs>`}function o(e,t,n,r,i,a=``){return`<g class="tagg ${a}" transform="translate(${e.toFixed(1)},${t.toFixed(1)})">
+    <text y="-42" text-anchor="middle" font-family="var(--f-body)" font-weight="600" font-size="14" fill="var(--paper)">${i}</text>
+    <rect x="-56" y="-30" width="112" height="60" rx="15" fill="var(--paper)"/>
+    <rect x="-52" y="-26" width="51" height="52" rx="11" fill="var(--grp-${n})"/><rect x="1" y="-26" width="51" height="52" rx="11" fill="var(--grp-${r})"/>
+    <text x="-26" y="7" text-anchor="middle" font-family="var(--f-display)" font-weight="700" font-size="21" fill="var(--grp-ink)">${n}</text>
+    <text x="26" y="7" text-anchor="middle" font-family="var(--f-display)" font-weight="700" font-size="21" fill="var(--grp-ink)">${r}</text>
+    <text x="-26" y="48" text-anchor="middle" font-family="var(--f-mono)" font-size="10.5" fill="var(--mist)">donor</text>
+    <text x="26" y="48" text-anchor="middle" font-family="var(--f-mono)" font-size="10.5" fill="var(--mist)">patient</text>
+  </g>`}export{a,i,t as n,e as o,n as r,o as s,r as t};
