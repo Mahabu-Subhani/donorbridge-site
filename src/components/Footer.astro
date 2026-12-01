@@ -1,11 +1,12 @@
 ---
 import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
 import { href, PAGES } from "../lib/paths.js";
 ---
 <footer class="site">
   <div class="in cols">
     <div>
-      <a class="brand" href={href()} style="font-size:1.35rem"><Logo size={30} />DonorBridge</a>
+      <a class="brand" href={href()}><Logo size={24} />DonorBridge</a>
       <p>Matching kidney donor pairs into swaps and rings, explained and run in your browser. A student project, not a clinical tool. Every family on this site is simulated.</p>
     </div>
     <div>
@@ -18,14 +19,17 @@ import { href, PAGES } from "../lib/paths.js";
     <div>
       <span class="label">Project</span>
       <ul>
-        <li><a href="https://github.com/Vasumitra-Gajbhiye/DonorBridge" target="_blank" rel="noopener">Source on GitHub ↗</a></li>
+        <li><a href="https://github.com/Vasumitra-Gajbhiye/DonorBridge" target="_blank" rel="noopener">Source on GitHub <Icon name="arrow-up-right" size={14} /></a></li>
         <li><a href={href("research/#solvers")}>How the solvers work</a></li>
         <li><a href={href("about/#sources")}>Sources</a></li>
       </ul>
     </div>
   </div>
   <div class="in base">
-    <span>DonorBridge · 2026 · Blood-group colours follow blood-bag labels.</span>
-    <a href="#main">Back to top ↑</a>
+    <span>DonorBridge · 2026 · Blood group colours follow blood bag labels.</span>
+    <nav aria-label="Legal">
+      <a href={href("privacy/")}>Privacy and terms</a>
+      <a href="#main">Back to top <Icon name="arrow-up" size={14} /></a>
+    </nav>
   </div>
 </footer>

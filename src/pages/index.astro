@@ -1,87 +1,359 @@
 ---
 import Base from "../layouts/Base.astro";
-import { href, PAGES } from "../lib/paths.js";
+import Icon from "../components/Icon.astro";
+import { href } from "../lib/paths.js";
 
-// The statement lights up word by word as it scrolls past; "trade donors" carries the accent.
-const parts: [string, boolean][] = [
-  ["A willing donor who doesn't match isn't the end of the road. When two or three families are stuck the same way, they can", false],
-  ["trade donors,", true],
-  ["and every patient gets a kidney that fits. DonorBridge works out which trades to make.", false],
+// Landing page, built to the landing-page-design skill.
+// One offer (see which donor trades help the most families), one primary action (open the match board).
+// Layout A, classic hero plus sections: the ring in the hero explains the idea at a glance.
+
+const BOARD = href("match-board/");
+const CTA = "Run the matcher";
+
+const BENEFITS = [
+  { icon: "seal-check", title: "The best plan, proven", body: "Branch and bound searches every combination of swaps and rings. When it finishes inside its 3 second limit, no other plan scores higher." },
+  { icon: "scales", title: "Four methods on one pool", body: "First come, greedy, local search and branch and bound plan the same families side by side, so you can see what each shortcut costs." },
+  { icon: "dice-five", title: "Plans that hold up on the night", body: "Set the pass rate for the final crossmatch, then roll it. Rings with a failed test drop out, and the board solves again for the families left." },
+  { icon: "users-three", title: "Know when a third family pays off", body: "Rings of three add about 21% more transplants when every test passes, but under 4% once 3 in 10 fail.", note: "From 20 simulated pools of 100 families", link: ["research/", "See the research"] },
+] as const;
+
+const STEPS = [
+  { title: "Pick a pool", body: "Start from a ready made pool, or simulate anywhere from 8 to 40 families. Each tag shows the donor's blood group and the patient's." },
+  { title: "Run the solvers", body: "All four methods find the swaps and rings that blood groups and antibodies allow, then each picks its plan. Chosen trades show as loops of arrows." },
+  { title: "Roll the night", body: "Every chosen arrow gets a final crossmatch at the pass rate you set. A ring goes ahead only if all of its tests pass." },
 ];
-const words = parts.flatMap(([text, em]) => text.split(" ").map(w => ({ w, em })));
+
+const FAQ = [
+  ["Is DonorBridge a clinical tool?", "No. It is a five person student course project. Nothing here is medical advice, and every family on the site is simulated."],
+  ["What is kidney paired exchange?", "When a willing donor can't give to their own patient, two or more families in the same position trade donors. Each donor gives to another family's patient, so every patient in the trade gets a kidney that fits."],
+  ["What makes a donor a poor match?", "A blood group the patient can't receive, or antibodies in the patient's blood that would attack the donor's kidney. The board checks both before it draws an arrow from a donor to a patient."],
+  ["Why not always build bigger rings?", "Every operation in a ring has to go ahead, so one failed final test cancels the whole ring. Bigger rings help more patients on paper and fall through more often on the night."],
+  ["What does proven best mean?", "Branch and bound drops any part of the search that can't beat the plan it already holds. If it finishes within its 3 second limit, no other plan for that pool scores higher."],
+  ["Is any real patient data used?", "No. Every pool is simulated. The research numbers come from 20 simulated pools of 100 families each, built to look like Indian patient pools."],
+  ["Why does this matter in India now?", "Swaps in India mostly pair two families inside one hospital. In May 2026 the Delhi High Court ruled that the law doesn't limit swaps to two families, and in August 2026 NOTTO launched national swap matching across hospitals."],
+  ["Do I need to install anything or sign up?", "No. The site runs in your browser on a laptop or a phone. The solvers run on your device, and there is no account to make."],
+];
+
+// The tagline reveal (B11): three sentences, each word lights up in reading order as it scrolls past.
+const TAGLINE: [string, boolean][] = [
+  ["Your donor can't give to you.", false],
+  ["Someone else's can.", true],
+  ["DonorBridge finds the trades that get the most families a kidney.", false],
+];
+const words = TAGLINE.flatMap(([text, em]) => text.split(" ").map(w => ({ w, em })));
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
 ---
-<Base description="Kidney paired exchange, explained. See how donor swaps and rings work, and run four matching solvers on simulated pools in your browser.">
+<Base description="When a willing kidney donor can't give to their own patient, DonorBridge finds swaps and rings between families and shows which plan gets the most patients a transplant. Run four matching methods in your browser.">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} />
+
+  <!-- Hero: headline, subheadline, one action, one proof line, the ring -->
   <section class="hero">
-    <svg class="depth" viewBox="0 0 1000 1000" aria-hidden="true"><circle cx="500" cy="500" r="490" opacity=".45"></circle><circle cx="500" cy="500" r="380" opacity=".7"></circle><circle cx="500" cy="500" r="270"></circle></svg>
-    <div class="in" style="position:relative">
-      <svg class="stage" id="heroSvg" viewBox="0 0 520 470" role="img" aria-label="Three families in a ring: each donor gives to the next family's patient, three transplants"></svg>
+    <div class="in hero-grid">
       <div class="copy">
-        <span class="label kicker">Kidney paired exchange · India</span>
-        <h1><span class="line"><span>Your donor can't give to you.</span></span><span class="line"><span><em>Someone else's can.</em></span></span></h1>
-        <div class="ctas">
-          <a class="btn" href={href("match-board/")}>Open the match board <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn line" href={href("how-it-works/")}>See how a swap works</a>
+        <span class="badge caption-4">Kidney paired exchange in India</span>
+        <h1><span>More transplants</span> <span>from the donors</span> <span>you already have</span></h1>
+        <p class="sub body-7">When a willing donor can't give to their own patient, DonorBridge finds swaps between families and rings of three, then shows which plan gets the most patients a kidney.</p>
+        <div class="cta-row">
+          <a class="btn" href={BOARD}>{CTA}<Icon name="arrow-right" size={20} /></a>
         </div>
+        <p class="proof caption-2"><Icon name="seal-check" size={16} />Same answers as the team's Python solvers on 2,436 test solves</p>
       </div>
-    </div>
-    <div class="cue label" aria-hidden="true"><i></i>Scroll</div>
-  </section>
-
-  <section class="block">
-    <div class="in">
-      <span class="label">The idea</span>
-      <p class="statement">{words.map(({ w, em }) => <><span class:list={["w", { em }]}>{w}</span>{" "}</>)}</p>
+      <figure class="visual">
+        <svg id="heroSvg" viewBox="0 0 520 470" role="img" aria-label="Three families in a ring: each donor gives to the next family's patient, three transplants"></svg>
+        <figcaption class="caption-5">Three families, one ring. Each donor gives to the next family's patient.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="block">
-    <div class="in">
-      <div class="head">
-        <div><span class="label">Explore</span><h2>Start anywhere</h2></div>
-        <p>Each page stands on its own. Read them in order for the whole story, or go straight to the match board and play.</p>
+  <!-- Problem to solution -->
+  <section class="s">
+    <div class="in" data-reveal>
+      <div class="s-head">
+        <span class="label">The problem</span>
+        <h2>A donor who doesn't match is not the end of the road</h2>
       </div>
-      <ul class="index">
-        {PAGES.map(p => (
-          <li>
-            <a href={href(p.slug)}>
-              <span class="n">{p.n}</span>
-              <span class="t">{p.title}</span>
-              <span class="d">{p.blurb}</span>
-              <span class="a" aria-hidden="true">→</span>
-            </a>
+      <div class="grid two">
+        <article class="card">
+          <Icon name="prohibit" size={28} class="i-muted" />
+          <h3 class="title-1">Ruled out by blood group or antibodies</h3>
+          <p class="body-3">A parent, spouse or sibling is ready to give a kidney, but tests show the patient's body would reject it. The family goes back to waiting for a kidney from a deceased donor.</p>
+        </article>
+        <article class="card">
+          <Icon name="arrows-left-right" size={28} class="i-coral" />
+          <h3 class="title-1">Two or three families trade donors</h3>
+          <p class="body-3">Each donor gives to the next family's patient. Every patient in the trade gets a kidney that fits, and every donor still helps their own family.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="s">
+    <div class="in" data-reveal>
+      <div class="s-head">
+        <span class="label">What you get</span>
+        <h2>See which trades help the most families</h2>
+        <p class="body-7">The match board plans a pool of families the way an exchange programme would, and shows its working.</p>
+      </div>
+      <div class="grid two">
+        {BENEFITS.map(b => (
+          <article class="card">
+            <Icon name={b.icon} size={28} class="i-coral" />
+            <h3 class="title-1">{b.title}</h3>
+            <p class="body-3">{b.body}</p>
+            {"note" in b && (
+              <p class="lp-note caption-5">{b.note} · <a href={href(b.link[0])}>{b.link[1]}<Icon name="arrow-right" size={14} /></a></p>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tagline reveal -->
+  <section class="s tagline" aria-label="The idea">
+    <div class="in">
+      <p class="tag-text" id="tagline">{words.map(({ w, em }) => <><span class:list={["w", { em }]}>{w}</span>{" "}</>)}</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="s">
+    <div class="in" data-reveal>
+      <div class="s-head">
+        <span class="label">How it works</span>
+        <h2>Three steps on the match board</h2>
+      </div>
+      <ol class="grid three">
+        {STEPS.map((s, i) => (
+          <li class="card">
+            <span class="step-n">{String(i + 1).padStart(2, "0")}</span>
+            <h3 class="title-1">{s.title}</h3>
+            <p class="body-3">{s.body}</p>
           </li>
         ))}
-      </ul>
+      </ol>
+      <p class="more body-5"><a href={href("how-it-works/")}>New to swaps? Read the full walkthrough<Icon name="arrow-right" size={16} /></a></p>
     </div>
   </section>
 
-  <section class="block">
-    <div class="in">
-      <div class="head">
-        <div><span class="label">Why now</span><h2>India just opened the door to bigger rings</h2></div>
-        <p>Swaps already happen in India, mostly as two-family pairs inside one hospital. Through 2025 and 2026, the courts and the national registry both moved.</p>
+  <!-- Proof -->
+  <section class="s">
+    <div class="in" data-reveal>
+      <div class="s-head">
+        <span class="label">Proof</span>
+        <h2>Numbers you can check</h2>
       </div>
-      <div class="facts">
-        <div class="fact"><span class="big num">1,839</span><p>kidney and liver exchanges recorded at 65 Indian centres.</p><a href="https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" target="_blank" rel="noopener">Kute et al., Lancet Regional Health SE Asia, 2025 ↗</a></div>
-        <div class="fact"><span class="big num">70.7%<small> of living donors</small></span><p>were women in 2025, but women were only 22.7% of recipients.</p><a href="https://thesouthfirst.com/health/keralam-and-delhi-different-states-same-story-women-donate-more-kidneys-but-receive-fewer/" target="_blank" rel="noopener">The South First, NOTTO data ↗</a></div>
+      <div class="grid three">
+        <article class="card stat">
+          <span class="big">2,436</span>
+          <p class="body-3">test solves where the browser solvers gave the same answer as the team's Python code.</p>
+          <a class="src caption-5" href={href("about/#project")}>How it was checked<Icon name="arrow-right" size={14} /></a>
+        </article>
+        <article class="card stat">
+          <span class="big">1,839</span>
+          <p class="body-3">kidney and liver exchanges recorded at 65 Indian centres. Swaps already work here.</p>
+          <a class="src caption-5" href="https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" target="_blank" rel="noopener">Kute et al., Lancet Regional Health SE Asia, 2025<Icon name="arrow-up-right" size={14} /></a>
+        </article>
+        <article class="card stat">
+          <span class="big">May 2026</span>
+          <p class="body-3">the Delhi High Court ruled that the law doesn't limit swaps to two families. Rings of three are on the table.</p>
+          <a class="src caption-5" href="https://delhihighcourt.nic.in/app/showFileJudgment/59626052026CW74732026_123111.pdf" target="_blank" rel="noopener">W.P.(C) 7473/2026<Icon name="arrow-up-right" size={14} /></a>
+        </article>
       </div>
-      <div class="actions" style="margin-top:36px"><a class="btn line" href={href("about/")}>Read the full timeline <span class="arr" aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="s">
+    <div class="in faq-wrap" data-reveal>
+      <div class="s-head">
+        <span class="label">Questions</span>
+        <h2>Before you open the board</h2>
+        <p class="body-7">Still unsure? The <a href={href("about/")}>about page</a> has the full story and every source.</p>
+      </div>
+      <div class="faq">
+        {FAQ.map(([q, a]) => (
+          <details class="card">
+            <summary><span class="title-2">{q}</span><Icon name="plus" size={20} class="pm" /></summary>
+            <p class="body-3">{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Final call to action, same as the top -->
+  <section class="s final">
+    <div class="in" data-reveal>
+      <div class="card cta-card">
+        <h2>See which trades get the most families a kidney</h2>
+        <p class="body-7">Open the match board, pick a pool and run all four solvers on it.</p>
+        <ul class="assure caption-1">
+          <li><Icon name="check" size={16} />Free</li>
+          <li><Icon name="check" size={16} />No sign up</li>
+          <li><Icon name="check" size={16} />Runs in your browser</li>
+        </ul>
+        <a class="btn" href={BOARD}>{CTA}<Icon name="arrow-right" size={20} /></a>
+      </div>
     </div>
   </section>
 </Base>
 
+<style>
+  /* Every size below is a named text style from the skill (noted beside it); every gap is a spacing token. */
+  h2 { font: 600 30px/36px var(--f-display); letter-spacing: -.02em; margin: 0 } /* Heading 4 */
+  @media (min-width: 768px) { h2 { font: 600 48px/48px var(--f-display); letter-spacing: -.025em } } /* Heading 2 */
+  h3 { margin: 0 }
+  p { margin: 0 }
+  a:not(.btn) { color: var(--paper); text-decoration-color: var(--line); text-underline-offset: 4px; transition: color 300ms var(--ease-out), text-decoration-color 300ms var(--ease-out) }
+  @media (hover: hover) and (pointer: fine) { a:not(.btn):hover { color: var(--coral-soft); text-decoration-color: currentColor } }
+
+  /* ---------- hero ---------- */
+  .hero { padding-block: var(--s-600) var(--s-700) }
+  @media (min-width: 1024px) { .hero { padding-block: var(--s-800) var(--s-900) } }
+  .hero-grid { display: grid; gap: var(--s-600); align-items: center }
+  @media (min-width: 1024px) { .hero-grid { grid-template-columns: minmax(0, 680px) minmax(0, 1fr); gap: var(--s-700) } }
+  .copy { display: grid; justify-items: start; max-width: 680px }
+  .badge { display: inline-flex; padding: var(--s-50) var(--s-100); border: 1px solid var(--line); border-radius: var(--r-full); background: var(--night-2); color: var(--mist) }
+  h1 {
+    margin: var(--s-300) 0 0; max-width: 680px;
+    font: 600 36px/40px var(--f-display); letter-spacing: -.02em; /* Heading 3 */
+    background: linear-gradient(90deg, #ffffff, #9b9b9b); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  @media (min-width: 640px) { h1 { font: 600 48px/48px var(--f-display); letter-spacing: -.025em } } /* Heading 2 */
+  @media (min-width: 1024px) {
+    h1 { font: 600 60px/60px var(--f-display); letter-spacing: -.03em } /* Heading 1 */
+    h1 span { display: block } /* break where the thought breaks */
+  }
+  .sub { margin-top: var(--s-300); max-width: 680px; color: var(--mist) }
+  .cta-row { margin-top: var(--s-400) }
+  .proof { margin-top: var(--s-200); display: flex; align-items: center; gap: var(--s-75); color: var(--mist) }
+  .proof :global(.icon) { color: var(--teal) }
+  .visual { margin: 0; justify-self: center; width: 100%; max-width: 480px }
+  .visual svg { display: block; width: 100% }
+  .visual figcaption { margin-top: var(--s-100); text-align: center; color: var(--mist-2) }
+  @media (max-width: 1023px) { .visual { max-width: 400px } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * { animation: lp-rise 700ms var(--ease-out) both }
+    .copy > :nth-child(2) { animation-delay: 80ms }
+    .copy > :nth-child(3) { animation-delay: 160ms }
+    .copy > :nth-child(4) { animation-delay: 240ms }
+    .copy > :nth-child(5) { animation-delay: 320ms }
+    .visual :global(.ring .arc) { stroke-dasharray: 1; animation: draw 1100ms var(--ease-out) 300ms both }
+    .visual :global(.ring .arc:nth-of-type(2)) { animation-delay: 420ms }
+    .visual :global(.ring .arc:nth-of-type(3)) { animation-delay: 540ms }
+    .visual :global(.tagg) { animation: lp-rise 700ms var(--ease-out) 200ms both }
+    .visual :global(.readout) { animation: lp-fade 600ms var(--ease-out) 1100ms both }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copy > *, .visual { animation: lp-fade 500ms var(--ease-out) both }
+  }
+  @keyframes lp-rise { from { opacity: 0; transform: translateY(32px) } }
+  @keyframes lp-fade { from { opacity: 0 } }
+
+  /* ---------- sections ---------- */
+  .s { padding-block: var(--s-700) }
+  @media (min-width: 768px) { .s { padding-block: var(--s-900) } }
+  .s-head { max-width: 680px; margin-bottom: var(--s-500) }
+  .s-head h2 { margin-top: var(--s-100) }
+  .s-head p { margin-top: var(--s-200); color: var(--mist) }
+
+  .grid { display: grid; gap: var(--s-300); list-style: none; margin: 0; padding: 0 }
+  @media (min-width: 768px) { .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+  @media (min-width: 1024px) { .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+  @media (min-width: 768px) and (max-width: 1023px) { .grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+  .card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-75); padding: var(--s-400); background: var(--night-2); border: 1px solid var(--line); border-radius: var(--r-2xl) }
+  .card > :global(.icon) { margin-bottom: var(--s-200) }
+  .card p { color: var(--mist) }
+  :global(.icon.i-coral) { color: var(--coral-soft) }
+  :global(.icon.i-muted) { color: var(--mist-2) }
+  .lp-note { margin-top: auto; padding-top: var(--s-200); color: var(--mist-2) }
+  .lp-note a, .src, .more a { display: inline-flex; align-items: center; gap: var(--s-50) }
+
+  .step-n { font: 500 12px/16px var(--f-mono); color: var(--mist-2); margin-bottom: var(--s-200) } /* Caption 4, mono for numbers */
+  .more { margin-top: var(--s-400) }
+
+  .stat .big { font: 600 48px/48px var(--f-display); letter-spacing: -.025em; font-variant-numeric: tabular-nums; margin-bottom: var(--s-200) } /* Heading 2 */
+  .stat .src { margin-top: auto; padding-top: var(--s-200); color: var(--mist-2) }
+
+  /* ---------- tagline reveal (B11) ---------- */
+  .tag-text { max-width: 680px; font: 600 30px/36px var(--f-display); letter-spacing: -.02em } /* Heading 4 */
+  @media (min-width: 768px) { .tag-text { font: 600 48px/48px var(--f-display); letter-spacing: -.025em } } /* Heading 2 */
+  .tag-text .em { color: var(--coral-soft) }
+  :global(html.reveal) .w { opacity: .3; transition: opacity 500ms var(--ease-out) }
+  :global(html.reveal) .w.on { opacity: 1 }
+
+  /* ---------- FAQ ---------- */
+  @media (min-width: 1024px) {
+    .faq-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-700); align-items: start }
+    .faq-wrap .s-head { position: sticky; top: calc(var(--nav-h) + var(--s-300)) }
+  }
+  .faq { display: grid; gap: var(--s-100) }
+  details.card { display: block; padding: 0 }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-200); padding: var(--s-300); cursor: pointer; list-style: none; border-radius: var(--r-2xl); transition: background-color 300ms var(--ease-out) }
+  summary::-webkit-details-marker { display: none }
+  @media (hover: hover) and (pointer: fine) { summary:hover { background: var(--night-3) } }
+  summary :global(.pm) { color: var(--mist); transition: transform 500ms var(--ease-out) }
+  details[open] summary :global(.pm) { transform: rotate(45deg) }
+  details p { padding: 0 var(--s-300) var(--s-300) }
+  @media (prefers-reduced-motion: no-preference) { details[open] p { animation: lp-rise-sm 500ms var(--ease-out) both } }
+  @keyframes lp-rise-sm { from { opacity: 0; transform: translateY(8px) } }
+
+  /* ---------- final call to action ---------- */
+  .cta-card { align-items: center; text-align: center; gap: var(--s-200); padding: var(--s-600) var(--s-300); border-radius: var(--r-3xl) }
+  @media (min-width: 768px) { .cta-card { padding: var(--s-800) var(--s-700) } }
+  .cta-card h2 { max-width: 680px }
+  .cta-card p { max-width: 560px }
+  .assure { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-75) var(--s-300); list-style: none; margin: var(--s-75) 0 var(--s-200); padding: 0; color: var(--paper) }
+  .assure li { display: inline-flex; align-items: center; gap: var(--s-75) }
+  .assure :global(.icon) { color: var(--teal) }
+</style>
+
 <script>
   import { FAMS, geo, markerDefs, tagSvg, reduceMotion } from "../lib/ring.js";
 
+  // ---------- hero ring ----------
   const cx = 260, cy = 240, r = 168, g = geo(cx, cy, r);
   let s = markerDefs("hm");
   s += `<g class="ring glow">${[[-66, 6], [54, 126], [174, 246]].map(([a, b]) => `<path class="arc" pathLength="1" d="${g.arc(a, b, r + 8)}"/>`).join("")}</g>`;
   FAMS.forEach(([d, don, pat, nm]) => { const [x, y] = g.at(d as number); s += tagSvg(x, y, don, pat, nm); });
-  s += `<g class="readout"><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="760" font-size="84" letter-spacing="-3" fill="var(--paper)">3</text>
+  s += `<g class="readout"><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="600" font-size="84" letter-spacing="-3" fill="var(--paper)">3</text>
     <text x="${cx}" y="${cy + 44}" text-anchor="middle" font-family="var(--f-mono)" font-size="12" letter-spacing="1" fill="var(--mist)">TRANSPLANTS, ONE RING</text></g>`;
   const svg = document.getElementById("heroSvg")!;
   svg.innerHTML = s;
-  // arrowheads arrive once each arc has finished drawing (the CSS draw takes 1.1 s plus its stagger)
+  // arrowheads arrive once each arc has finished drawing (300 ms delay, 1.1 s draw, 240 ms stagger)
   const heads = () => svg.querySelectorAll(".arc").forEach(a => a.setAttribute("marker-end", "url(#hm)"));
-  reduceMotion ? heads() : setTimeout(heads, 1250);
+  reduceMotion ? heads() : setTimeout(heads, 1650);
+
+  // ---------- tagline reveal: words light up one at a time, in reading order, as the line scrolls up ----------
+  if (document.documentElement.classList.contains("reveal")) {
+    const box = document.getElementById("tagline")!;
+    const ws = [...box.querySelectorAll<HTMLElement>(".w")];
+    let lit = 0, ticking = false;
+    function update() {
+      ticking = false;
+      const rect = box.getBoundingClientRect(), vh = innerHeight;
+      // starts when the block's top reaches 85% of the screen, finishes when its bottom reaches 45%
+      const start = vh * 0.85, span = rect.height + vh * 0.4;
+      const p = Math.min(1, Math.max(0, (start - rect.top) / span));
+      const n = Math.round(p * ws.length);
+      if (n === lit) return;
+      ws.forEach((w, i) => w.classList.toggle("on", i < n));
+      lit = n;
+    }
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    // only listen while the tagline is near the screen
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { addEventListener("scroll", onScroll, { passive: true }); onScroll(); }
+      else { removeEventListener("scroll", onScroll); update(); } // settle: all lit above the screen, none below
+    }, { rootMargin: "20% 0px" }).observe(box);
+  }
 </script>

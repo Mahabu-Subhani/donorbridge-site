@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { href } from "../lib/paths.js";
+---
+<Base title="Privacy and terms" description="What the DonorBridge site collects (nothing of its own) and the terms for using it.">
+  <PageHead kicker="Privacy and terms">
+    <Fragment slot="title">Nothing to sign up for, <em>nothing stored</em></Fragment>
+    <Fragment slot="lede">DonorBridge has no accounts, no forms, no cookies and no analytics. Everything you do on the match board stays in your browser tab.</Fragment>
+  </PageHead>
+
+  <section class="block">
+    <div class="in prose">
+      <div><span class="label">Privacy</span><h2>What leaves your device</h2></div>
+      <div class="body">
+        <p><strong>The matching runs on your device.</strong> Pools, plans and rolled nights are worked out by JavaScript in your browser. None of it is sent anywhere, and it is gone when you close the tab.</p>
+        <p><strong>Two outside services see your visit.</strong> The site is hosted on GitHub Pages, which logs visitor IP addresses for security (<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection" target="_blank" rel="noopener">GitHub's note</a>). The Geist fonts load from Google Fonts, so your browser asks Google for them (<a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener">Google's note</a>).</p>
+        <p><strong>No real patient data.</strong> Every family on this site is simulated.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="in prose">
+      <div><span class="label">Terms</span><h2>What this site is for</h2></div>
+      <div class="body">
+        <p><strong>It is a student course project, not a clinical tool.</strong> Nothing here is medical advice. Do not use it to make decisions about real patients or donors.</p>
+        <p><strong>Provided as is.</strong> The solvers were checked against the team's Python code, but the site comes with no warranty of any kind.</p>
+        <p><strong>Outside links</strong> go to sources the team cites. Their content belongs to their authors.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="in"><a class="btn line" href={href()}>Back to home</a></div>
+  </section>
+</Base>

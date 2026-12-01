@@ -10,6 +10,7 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const fullTitle = title ? `${title} · DonorBridge` : "DonorBridge · Kidney paired exchange, explained";
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -18,14 +19,23 @@ const fullTitle = title ? `${title} · DonorBridge` : "DonorBridge · Kidney pai
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#071d23" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#181818" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DonorBridge" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href={href("favicon.svg")} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" />
+    <!-- lets CSS hide [data-reveal] blocks before first paint, only when the reveal script will run -->
+    <script is:inline>
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reveal");
+    </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -36,3 +46,14 @@ const fullTitle = title ? `${title} · DonorBridge` : "DonorBridge · Kidney pai
     <Footer />
   </body>
 </html>
+
+<script>
+  // Scroll reveals (B7): each [data-reveal] block rises 32px and fades in once, the first time it enters view.
+  const root = document.documentElement;
+  if (root.classList.contains("reveal")) {
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("shown"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach(el => io.observe(el));
+  }
+</script>

@@ -2,11 +2,12 @@
 import Logo from "./Logo.astro";
 import { href, PAGES, isCurrent } from "../lib/paths.js";
 const path = Astro.url.pathname;
+const atHome = path.replace(/\/?$/, "/") === href();
 ---
 <header class="nav" id="siteHeader">
-  <div class="in">
-    <a class="brand" href={href()} aria-label="DonorBridge home">
-      <Logo />
+  <div class="bar">
+    <a class="brand" href={href()} aria-label="DonorBridge home" aria-current={atHome ? "page" : undefined}>
+      <Logo size={24} />
       DonorBridge
     </a>
     <nav class="links" aria-label="Main">
@@ -16,8 +17,8 @@ const path = Astro.url.pathname;
           return (
             <li>
               <a href={href(p.slug)} aria-current={cur ? "page" : undefined}>
-                {p.label}
                 {cur && <span class="ind" aria-hidden="true"></span>}
+                {p.label}
               </a>
             </li>
           );
@@ -26,14 +27,13 @@ const path = Astro.url.pathname;
     </nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu"><i></i><i></i></button>
   </div>
-  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
   <div class="sheet" id="mobileNav">
     <div class="in">
-      <nav aria-label="Main">
+      <nav aria-label="Menu">
         <ul>
-          <li><a href={href()} aria-current={path.replace(/\/?$/, "/") === href() ? "page" : undefined}><span class="n">00</span>Home<span class="a" aria-hidden="true">→</span></a></li>
-          {PAGES.map(p => (
-            <li><a href={href(p.slug)} aria-current={isCurrent(path, p.slug) ? "page" : undefined}><span class="n">{p.n}</span>{p.label}<span class="a" aria-hidden="true">→</span></a></li>
+          <li style="--i:0"><a href={href()} aria-current={atHome ? "page" : undefined}><span class="n">00</span>Home</a></li>
+          {PAGES.map((p, i) => (
+            <li style={`--i:${i + 1}`}><a href={href(p.slug)} aria-current={isCurrent(path, p.slug) ? "page" : undefined}><span class="n">{p.n}</span>{p.label}</a></li>
           ))}
         </ul>
       </nav>
@@ -61,16 +61,4 @@ const path = Astro.url.pathname;
   matchMedia("(min-width: 881px)").addEventListener("change", e => { if (e.matches) setOpen(false); });
   // a page restored from the back/forward cache comes back with the menu shut
   addEventListener("pageshow", () => setOpen(false));
-
-  // reading progress for the current page
-  const bar = document.getElementById("progress")!;
-  let ticking = false;
-  function progress() {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`;
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
-  addEventListener("resize", progress);
-  progress();
 </script>

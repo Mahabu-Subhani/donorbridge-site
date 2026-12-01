@@ -76,7 +76,7 @@ import NextLink from "../components/NextLink.astro";
     });
     const [wx, wy] = g.at(150);
     s += `<text id="waitLbl" x="${wx.toFixed(1)}" y="${(wy + 72).toFixed(1)}" text-anchor="middle" font-family="var(--f-mono)" font-size="11" letter-spacing="1" fill="var(--coral-soft)" opacity="0">WAITING</text>`;
-    s += `<text id="readNum" x="${ST.cx}" y="${ST.cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="760" font-size="88" letter-spacing="-3" fill="var(--paper)">0</text>`;
+    s += `<text id="readNum" x="${ST.cx}" y="${ST.cy + 14}" text-anchor="middle" font-family="var(--f-display)" font-weight="600" font-size="88" letter-spacing="-3" fill="var(--paper)">0</text>`;
     s += `<text id="readLbl" x="${ST.cx}" y="${ST.cy + 46}" text-anchor="middle" font-family="var(--f-mono)" font-size="12" letter-spacing="1" fill="var(--mist)">TRANSPLANTS</text>`;
     $("#stageSvg").innerHTML = s;
   }
