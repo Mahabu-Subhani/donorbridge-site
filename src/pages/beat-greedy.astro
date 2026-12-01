@@ -2,31 +2,35 @@
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NextLink from "../components/NextLink.astro";
+import Icon from "../components/Icon.astro";
 ---
-<Base title="Beat greedy" description="A kidney-exchange puzzle: pick swaps and rings by hand and see if your plan places more patients than the greedy solver.">
+<Base title="Beat greedy" description="A kidney exchange puzzle: pick swaps and rings by hand and see if your plan places more patients than the greedy solver.">
   <PageHead kicker="03 · Beat greedy" n="03">
     <Fragment slot="title">Can you place more patients <em>than greedy?</em></Fragment>
     <Fragment slot="lede">Greedy grabs the biggest ring it sees. Sometimes that blocks two smaller swaps that would help more people together. Tick rings to build your own plan, then check it.</Fragment>
   </PageHead>
 
   <section class="block flush" id="challenge">
-    <div class="in">
+    <div class="in" data-reveal>
       <div class="panel puzzle">
         <div class="canvas">
-          <div class="planhead"><div><span class="label">Puzzle</span><h3 id="chTitle"></h3></div><div class="chips" id="chChips"></div></div>
-          <p class="note" id="chBrief" style="margin-top:6px"></p>
-          <div class="graph"><svg id="chGraph" role="img" aria-label="Puzzle pool"></svg></div>
+          <div class="planhead"><div><span class="label">Puzzle</span><h3 id="chTitle"><span class="sk sk-title"></span></h3></div><div class="chips" id="chChips"><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span></div></div>
+          <p class="note" id="chBrief"><span class="sk sk-line w-90"></span></p>
+          <div class="graph"><svg id="chGraph" role="img" aria-label="Puzzle pool"></svg><span class="sk sk-graph"></span></div>
         </div>
         <div class="side">
           <span class="label">Your plan · a family can only be in one ring</span>
-          <div class="cards" id="chCards"></div>
-          <div class="actions" style="justify-content:space-between"><span>Your transplants: <b class="num" id="chYou">0</b></span><button class="btn small" id="chCheck" type="button">Check my plan</button></div>
-          <div class="verdict" id="chVerdict" hidden></div>
+          <div class="cards" id="chCards">
+            {[0, 1, 2, 3].map(() => <div class="sk-row"><span class="sk sk-line w-70"></span></div>)}
+          </div>
+          <p class="note" id="chHint">Tick a ring to start your plan. Rings that share a family with one you picked are greyed out.</p>
+          <div class="actions split"><span class="body-5">Your transplants: <b class="num" id="chYou">0</b></span><button class="btn small" id="chCheck" type="button">Check my plan</button></div>
+          <div class="verdict" id="chVerdict" role="status" hidden></div>
         </div>
       </div>
 
       <details class="spoiler">
-        <summary>Why greedy gets stuck on the trap <span class="pm" aria-hidden="true">+</span></summary>
+        <summary>Why greedy gets stuck on the trap <Icon name="plus" size={20} /></summary>
         <div class="body">
           <p>Greedy takes the ring #0 → #1 → #2 first, because three transplants beat two. That uses up family #0, the only family that family #3 can swap with, so #3 is left out.</p>
           <p>Two swaps instead, #0 ↔ #3 and #1 ↔ #2, place four patients. No single step looked better, but the plan as a whole is. That's why DonorBridge doesn't stop at greedy: branch and bound checks every plan that could still win.</p>
@@ -40,15 +44,17 @@ import NextLink from "../components/NextLink.astro";
 
 <script>
   import { DB, FIXTURES, asPool, ringText, drawGraph } from "../lib/graph.js";
+  import { icon } from "../lib/icons.js";
 
   const $ = (s: string) => document.querySelector(s) as HTMLElement;
   const PUZZLES: Record<string, { pool: () => any; title: string; brief: string; chip: string }> = {
     trap: { pool: () => asPool(FIXTURES.trap), title: "The greedy trap", chip: "Trap", brief: "Four families. Greedy grabs the biggest ring it sees. Can you place more patients than that?" },
-    pool8: { pool: () => asPool(FIXTURES.pool8), title: "The week-1 pool", chip: "Week-1", brief: "Eight families from the team's first paper exercise. Greedy and even local search stop at 6 here." },
+    pool8: { pool: () => asPool(FIXTURES.pool8), title: "The week 1 pool", chip: "Week 1", brief: "Eight families from the team's first paper exercise. Greedy and even local search stop at 6 here." },
     sim: { pool: () => DB.simulatedPool(14, 4242), title: "A simulated pool of 14", chip: "14 families", brief: "A bigger pool. Find the plan that transplants the most patients." }
   };
   const ch: any = { key: "trap", picked: [] };
   const sum = (a: number[][]) => a.reduce((s, r) => s + r.length, 0);
+  const kind = (r: number[]) => r.length === 2 ? "swap" : `ring of ${r.length}`;
 
   function setPuzzle(k: string) {
     ch.key = k; ch.pool = PUZZLES[k].pool(); ch.rings = DB.findRings(ch.pool, 3); ch.picked = [];
@@ -64,9 +70,16 @@ import NextLink from "../components/NextLink.astro";
     drawGraph($("#chGraph"), ch.pool, { rings: ch.picked, dimOthers: ch.picked.length > 0 });
     $("#chCards").innerHTML = ch.rings.map((r: number[]) => {
       const on = ch.picked.some((x: number[]) => DB.key(x) === DB.key(r)), clash = !on && r.some(f => used.has(f));
-      return `<button type="button" class="ringcard" aria-pressed="${on}" ${clash ? "disabled" : ""} data-ring="${DB.key(r)}"><span class="l"><span class="box" aria-hidden="true"></span><span class="mono">${ringText(r)}</span></span><span style="color:var(--mist)">${r.length}-way</span></button>`;
+      return `<button type="button" class="ringcard" aria-pressed="${on}" ${clash ? "disabled" : ""} data-ring="${DB.key(r)}"><span class="l"><span class="box">${icon("check", 12)}</span><span class="mono">${ringText(r)}</span></span><span class="meta">${kind(r)}</span></button>`;
     }).join("");
     $("#chYou").textContent = String(sum(ch.picked));
+    $("#chHint").hidden = ch.picked.length > 0;
+  }
+
+  function showVerdict(cls: string, iconName: string, head: string, rest = "") {
+    const v = $("#chVerdict");
+    v.className = "verdict " + cls; v.hidden = false;
+    v.innerHTML = `<span class="h">${icon(iconName, 24)}${head}</span>${rest}`;
   }
 
   $("#chChips").addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-puz]"); if (b) setPuzzle(b.dataset.puz!); });
@@ -77,13 +90,14 @@ import NextLink from "../components/NextLink.astro";
     $("#chVerdict").hidden = true; renderChallenge();
   });
   $("#chCheck").addEventListener("click", () => {
-    const you = sum(ch.picked), g = ch.greedy.transplants, b = ch.best.transplants, v = $("#chVerdict");
+    // error state: inline and specific
+    if (!ch.picked.length) return showVerdict("err", "warning-circle", "Your plan is empty", `<p class="note flush">Tick at least one ring in the list above, then check again.</p>`);
+    const you = sum(ch.picked), g = ch.greedy.transplants, b = ch.best.transplants;
     const verdict = you === b ? (you > g ? "You beat greedy and found the best plan." : "That's the best plan. Greedy finds it too on this one.")
       : you > g ? "You beat greedy, but a better plan exists." : you === g ? "You tied with greedy. There's a better plan." : "Greedy does better than this plan.";
-    v.className = "verdict" + (you === b ? " win" : ""); v.hidden = false;
-    v.innerHTML = `<span class="h">${verdict}</span>
-      <table class="data"><tr><th>Plan</th><th>Transplants</th></tr><tr><td>Yours</td><td class="num">${you}</td></tr><tr><td>Greedy</td><td class="num">${g}</td></tr><tr><td>Best possible</td><td class="num">${b}</td></tr></table>
-      <span class="note" style="margin:0">Best plan: <span class="mono">${ch.best.chosen.map((r: number[]) => r.map(f => "#" + f).join("→")).join("  +  ")}</span></span>`;
+    showVerdict(you === b ? "win" : "", you === b ? "check-circle" : "warning-circle", verdict,
+      `<table class="data"><tr><th>Plan</th><th>Transplants</th></tr><tr><td>Yours</td><td class="num">${you}</td></tr><tr><td>Greedy</td><td class="num">${g}</td></tr><tr><td>Best possible</td><td class="num">${b}</td></tr></table>
+      <p class="note flush">Best plan: <span class="mono">${ch.best.chosen.map((r: number[]) => r.map(f => "#" + f).join("→")).join("  +  ")}</span></p>`);
   });
 
   setPuzzle("trap");

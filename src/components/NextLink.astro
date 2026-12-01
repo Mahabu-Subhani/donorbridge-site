@@ -1,15 +1,16 @@
 ---
+import Icon from "./Icon.astro";
 import { href, PAGES } from "../lib/paths.js";
 interface Props { slug: string; label?: string }
 const { slug, label = "Next" } = Astro.props;
 const p = PAGES.find(x => x.slug === slug)!;
 ---
 <nav class="next" aria-label="Next page">
-  <div class="in">
+  <div class="in" data-reveal>
     <a href={href(slug)}>
       <span class="label">{label} · {p.n}</span>
       <span class="t">{p.title}</span>
-      <span class="a" aria-hidden="true">→</span>
+      <span class="a"><Icon name="arrow-right" size={24} /></span>
       <span class="d">{p.blurb}</span>
     </a>
   </div>

@@ -2,54 +2,78 @@
 import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NextLink from "../components/NextLink.astro";
+import Icon from "../components/Icon.astro";
+
+const TIMELINE = [
+  { when: "Nov 2025", what: "The Supreme Court asks for national guidelines on donor swaps.", src: "Source", url: "https://www.supremecourtcases.com/indian-society-of-organ-transplantation-v-union-of-india-and-others/" },
+  { when: "May 2026", what: "The Delhi High Court rules the law doesn't limit swaps to two families.", src: "W.P.(C) 7473/2026", url: "https://delhihighcourt.nic.in/app/showFileJudgment/59626052026CW74732026_123111.pdf" },
+  { when: "Aug 2026", what: "NOTTO launches national swap matching across hospitals.", src: "ThePrint", url: "https://theprint.in/health/800-medical-colleges-capable-of-retrieving-organs-but-just-200-do-how-notto-aims-to-revamp-transplants/3013925/" },
+];
+const SOURCES = [
+  { title: "Kute et al., The Lancet Regional Health: Southeast Asia, 2025", note: "Kidney and liver paired exchanges across 65 Indian centres.", url: "https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" },
+  { title: "The South First, reporting NOTTO data", note: "Share of living donors and recipients who were women in 2025.", url: "https://thesouthfirst.com/health/keralam-and-delhi-different-states-same-story-women-donate-more-kidneys-but-receive-fewer/" },
+  { title: "Indian Society of Organ Transplantation v. Union of India", note: "Supreme Court of India, November 2025.", url: "https://www.supremecourtcases.com/indian-society-of-organ-transplantation-v-union-of-india-and-others/" },
+  { title: "Delhi High Court, W.P.(C) 7473/2026", note: "Judgment, May 2026.", url: "https://delhihighcourt.nic.in/app/showFileJudgment/59626052026CW74732026_123111.pdf" },
+  { title: "ThePrint, on NOTTO's plans", note: "National swap matching across hospitals, August 2026.", url: "https://theprint.in/health/800-medical-colleges-capable-of-retrieving-organs-but-just-200-do-how-notto-aims-to-revamp-transplants/3013925/" },
+];
 ---
 <Base title="About" description="Why kidney paired exchange in India is changing in 2025 and 2026, what the DonorBridge student project is, and every source used on this site.">
   <PageHead kicker="05 · About" n="05">
     <Fragment slot="title">India just opened the door to <em>bigger rings</em></Fragment>
-    <Fragment slot="lede">Swaps already happen in India, mostly as two-family pairs inside one hospital. Through 2025 and 2026, the courts and the national registry both moved.</Fragment>
+    <Fragment slot="lede">Swaps already happen in India, mostly between two families inside one hospital. Through 2025 and 2026, the courts and the national registry both moved.</Fragment>
   </PageHead>
 
   <section class="block flush" id="why">
-    <div class="in">
-      <div class="facts">
-        <div class="fact"><span class="big num">1,839</span><p>kidney and liver exchanges recorded at 65 Indian centres.</p><a href="https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" target="_blank" rel="noopener">Kute et al., Lancet Regional Health SE Asia, 2025 ↗</a></div>
-        <div class="fact"><span class="big num">70.7%<small> of living donors</small></span><p>were women in 2025, but women were only 22.7% of recipients.</p><a href="https://thesouthfirst.com/health/keralam-and-delhi-different-states-same-story-women-donate-more-kidneys-but-receive-fewer/" target="_blank" rel="noopener">The South First, NOTTO data ↗</a></div>
+    <div class="in" data-reveal>
+      <div class="card-grid two">
+        <div class="tile">
+          <span class="big num">1,839</span>
+          <p>kidney and liver exchanges recorded at 65 Indian centres.</p>
+          <a class="src" href={SOURCES[0].url} target="_blank" rel="noopener">Kute et al., Lancet Regional Health SE Asia, 2025<Icon name="arrow-up-right" size={14} /></a>
+        </div>
+        <div class="tile">
+          <span class="big num">70.7%</span>
+          <p>of living donors were women in 2025, but women were only 22.7% of recipients.</p>
+          <a class="src" href={SOURCES[1].url} target="_blank" rel="noopener">The South First, NOTTO data<Icon name="arrow-up-right" size={14} /></a>
+        </div>
       </div>
       <div class="timeline">
         <div class="tl-rail" aria-hidden="true"><span></span></div>
         <div class="tl">
-          <div><b>Nov 2025</b><span>The Supreme Court asks for national guidelines on donor swaps. <a href="https://www.supremecourtcases.com/indian-society-of-organ-transplantation-v-union-of-india-and-others/" target="_blank" rel="noopener">Source ↗</a></span></div>
-          <div><b>May 2026</b><span>The Delhi High Court rules the law doesn't limit swaps to two families. <a href="https://delhihighcourt.nic.in/app/showFileJudgment/59626052026CW74732026_123111.pdf" target="_blank" rel="noopener">W.P.(C) 7473/2026 ↗</a></span></div>
-          <div><b>Aug 2026</b><span>NOTTO launches national swap matching across hospitals. <a href="https://theprint.in/health/800-medical-colleges-capable-of-retrieving-organs-but-just-200-do-how-notto-aims-to-revamp-transplants/3013925/" target="_blank" rel="noopener">ThePrint ↗</a></span></div>
+          {TIMELINE.map(t => (
+            <div>
+              <b>{t.when}</b>
+              <p>{t.what}</p>
+              <a class="src" href={t.url} target="_blank" rel="noopener">{t.src}<Icon name="arrow-up-right" size={14} /></a>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   </section>
 
   <section class="block" id="project">
-    <div class="in prose">
+    <div class="in prose" data-reveal>
       <div><span class="label">The project</span><h2>A student project, built in the open</h2></div>
       <div class="body">
-        <p><strong>DonorBridge is a five-person course project.</strong> It takes a pool of donor and patient pairs, finds every swap and 3-way ring that blood groups and antibodies allow, and picks the set that helps the most patients.</p>
+        <p><strong>DonorBridge is a five person course project.</strong> It takes a pool of donor and patient pairs, finds every swap and ring of three that blood groups and antibodies allow, and picks the set that helps the most patients.</p>
         <p>The matching code is written in Python. This site runs the same four solvers in your browser, ported line by line and checked against the Python versions on 2,436 test solves.</p>
         <p><strong>It is not a clinical tool.</strong> Nothing here is medical advice, and no real patient data is used. Every family on this site is simulated.</p>
-        <div class="actions"><a class="btn line" href="https://github.com/Vasumitra-Gajbhiye/DonorBridge" target="_blank" rel="noopener">Source on GitHub <span class="arr" aria-hidden="true">↗</span></a></div>
+        <div class="actions"><a class="btn line" href="https://github.com/Vasumitra-Gajbhiye/DonorBridge" target="_blank" rel="noopener">Source on GitHub<Icon name="arrow-up-right" size={20} /></a></div>
       </div>
     </div>
   </section>
 
   <section class="block" id="sources">
-    <div class="in">
+    <div class="in" data-reveal>
       <div class="head">
         <div><span class="label">Sources</span><h2>Where the facts come from</h2></div>
         <p>Every number and date on this site that isn't from the team's own simulations comes from one of these.</p>
       </div>
       <ol class="sources">
-        <li><a href="https://doaj.org/article/14696faa1aba41eebc41609311d7cf00" target="_blank" rel="noopener">Kute et al., The Lancet Regional Health: Southeast Asia, 2025 ↗</a><span>Kidney and liver paired exchanges across 65 Indian centres.</span></li>
-        <li><a href="https://thesouthfirst.com/health/keralam-and-delhi-different-states-same-story-women-donate-more-kidneys-but-receive-fewer/" target="_blank" rel="noopener">The South First, reporting NOTTO data ↗</a><span>Share of living donors and recipients who were women in 2025.</span></li>
-        <li><a href="https://www.supremecourtcases.com/indian-society-of-organ-transplantation-v-union-of-india-and-others/" target="_blank" rel="noopener">Indian Society of Organ Transplantation v. Union of India ↗</a><span>Supreme Court of India, November 2025.</span></li>
-        <li><a href="https://delhihighcourt.nic.in/app/showFileJudgment/59626052026CW74732026_123111.pdf" target="_blank" rel="noopener">Delhi High Court, W.P.(C) 7473/2026 ↗</a><span>Judgment, May 2026.</span></li>
-        <li><a href="https://theprint.in/health/800-medical-colleges-capable-of-retrieving-organs-but-just-200-do-how-notto-aims-to-revamp-transplants/3013925/" target="_blank" rel="noopener">ThePrint, on NOTTO's plans ↗</a><span>National swap matching across hospitals, August 2026.</span></li>
+        {SOURCES.map(s => (
+          <li><a href={s.url} target="_blank" rel="noopener">{s.title}<Icon name="arrow-up-right" size={16} /></a><span>{s.note}</span></li>
+        ))}
       </ol>
     </div>
   </section>

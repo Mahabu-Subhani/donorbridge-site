@@ -9,8 +9,8 @@ import { href } from "../lib/paths.js";
     <Fragment slot="lede">DonorBridge has no accounts, no forms, no cookies and no analytics. Everything you do on the match board stays in your browser tab.</Fragment>
   </PageHead>
 
-  <section class="block">
-    <div class="in prose">
+  <section class="block flush">
+    <div class="in prose" data-reveal>
       <div><span class="label">Privacy</span><h2>What leaves your device</h2></div>
       <div class="body">
         <p><strong>The matching runs on your device.</strong> Pools, plans and rolled nights are worked out by JavaScript in your browser. None of it is sent anywhere, and it is gone when you close the tab.</p>
@@ -21,7 +21,7 @@ import { href } from "../lib/paths.js";
   </section>
 
   <section class="block">
-    <div class="in prose">
+    <div class="in prose" data-reveal>
       <div><span class="label">Terms</span><h2>What this site is for</h2></div>
       <div class="body">
         <p><strong>It is a student course project, not a clinical tool.</strong> Nothing here is medical advice. Do not use it to make decisions about real patients or donors.</p>
@@ -31,7 +31,7 @@ import { href } from "../lib/paths.js";
     </div>
   </section>
 
-  <section class="block">
+  <section class="block flush">
     <div class="in"><a class="btn line" href={href()}>Back to home</a></div>
   </section>
 </Base>

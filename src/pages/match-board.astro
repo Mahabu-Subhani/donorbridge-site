@@ -3,46 +3,48 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NextLink from "../components/NextLink.astro";
 ---
-<Base title="Match board" description="Run four kidney-exchange matching solvers on the same pool, from first come, first served to branch and bound, then roll the night-before tests.">
+<Base title="Match board" description="Run four kidney exchange matching solvers on the same pool, from first come, first served to branch and bound, then roll the final tests.">
   <PageHead kicker="02 · Match board" n="02">
     <Fragment slot="title">Four solvers, one pool. <em>Watch which swaps they pick.</em></Fragment>
-    <Fragment slot="lede">Each solver is a rung on a ladder, from first come, first served up to branch and bound, which proves no better plan exists. Then roll the night-before tests and see what survives.</Fragment>
+    <Fragment slot="lede">Each solver is a rung on a ladder, from first come, first served up to branch and bound, which proves no better plan exists. Then roll the final tests and see which rings survive.</Fragment>
   </PageHead>
 
   <section class="block flush" id="board">
-    <div class="in">
+    <div class="in" data-reveal>
       <div class="panel tool">
         <div class="toolbar">
-          <div><span class="label">Pool</span><div class="chips" id="poolChips"></div></div>
+          <div><span class="label">Pool</span><div class="chips" id="poolChips"><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span></div></div>
           <div id="simControls" hidden><label class="range" for="simN">Families <span class="num" id="simNOut"></span><input type="range" id="simN" min="8" max="40" step="1" value="24" /></label></div>
           <div><span class="label">Longest ring</span><div class="chips" role="group" aria-label="Longest ring"><button type="button" class="chip" data-len="2">2 families</button><button type="button" class="chip" data-len="3">3 families</button></div></div>
           <div><label class="range" for="pRange">Final test pass rate <span class="num" id="pOut"></span><input type="range" id="pRange" min="0.5" max="1" step="0.01" value="0.8" /></label></div>
           <div><label class="switch" for="planFail"><input type="checkbox" id="planFail" /><span>Plan for failures<small>Score rings by expected transplants, |c|·p<sup>|c|</sup></small></span></label></div>
         </div>
-        <div class="canvas">
-          <div class="planhead"><div><span class="label" id="poolName"></span><h3 id="planTitle">Plan</h3></div><span class="tag" id="planTag"></span></div>
-          <div class="graph"><svg id="graph" role="img" aria-label="Pool of families with possible donations"></svg></div>
+        <div class="canvas" aria-busy="true" id="canvas">
+          <div class="planhead"><div><span class="label" id="poolName"></span><h3 id="planTitle"><span class="sk sk-title"></span></h3></div><span class="tag" id="planTag" hidden></span></div>
+          <div class="graph"><svg id="graph" role="img" aria-label="Pool of families with possible donations"></svg><span class="sk sk-graph"></span></div>
           <div class="legend"><span><i style="background:var(--grp-O)"></i>O</span><span><i style="background:var(--grp-A)"></i>A</span><span><i style="background:var(--grp-B)"></i>B</span><span><i style="background:var(--grp-AB)"></i>AB</span><span>Tag: donor | patient · arrow: this donor can give to that patient</span></div>
           <div class="stats">
-            <div><b id="kTx">0</b><span>transplants planned</span></div>
-            <div><b id="kExp">0</b><span>expected after tests</span></div>
-            <div><b id="kRings">0</b><span>rings used of <span id="kAll">0</span> possible</span></div>
+            <div><b id="kTx"><span class="sk sk-num"></span></b><span>transplants planned</span></div>
+            <div><b id="kExp"><span class="sk sk-num"></span></b><span>expected after tests</span></div>
+            <div><b id="kRings"><span class="sk sk-num"></span></b><span>rings used of <span id="kAll">…</span> possible</span></div>
           </div>
-          <ul class="ringlist" id="ringList"></ul>
-          <div class="actions"><button class="btn small" id="nightBtn" type="button">Roll the night-before tests</button><button class="btn small line" id="resetNight" type="button" hidden>Back to the plan</button></div>
+          <ul class="ringlist" id="ringList"><li><span class="sk sk-line w-70"></span></li><li><span class="sk sk-line w-50"></span></li></ul>
+          <div class="actions"><button class="btn small" id="nightBtn" type="button">Roll the final tests</button><button class="btn small line" id="resetNight" type="button" hidden>Back to the plan</button></div>
           <p class="note" id="nightNote"></p>
         </div>
         <div class="side">
           <span class="label">Solver ladder</span>
-          <div class="ladder" id="ladder"></div>
+          <div class="ladder" id="ladder">
+            {[0, 1, 2, 3].map(() => <div class="sk-row"><span class="sk sk-line w-50"></span><span class="sk sk-line w-90"></span></div>)}
+          </div>
           <p class="note">All four run in your browser and pick the same rings as the team's Python solvers across 2,436 test solves.</p>
         </div>
       </div>
 
-      <div class="notes">
-        <div><h3>Reading a tag</h3><p>Each family is one tag. The left half is the donor's blood group, the right half the patient's. The number above it is the family's ID in the pool.</p></div>
-        <div><h3>Reading an arrow</h3><p>An arrow from one tag to another means that donor can give to that patient. A plan is a set of closed loops, and no family can be in two.</p></div>
-        <div><h3>The night before</h3><p>Every chosen arrow gets a final test. A ring goes ahead only if all its tests pass. The board then re-solves for the families left over.</p></div>
+      <div class="card-grid three notes">
+        <div class="tile"><h3>Reading a tag</h3><p>Each family is one tag. The left half is the donor's blood group, the right half the patient's. The number above it is the family's ID in the pool.</p></div>
+        <div class="tile"><h3>Reading an arrow</h3><p>An arrow from one tag to another means that donor can give to that patient. A plan is a set of closed loops, and no family can be in two.</p></div>
+        <div class="tile"><h3>The night before</h3><p>Every chosen arrow gets a final test. A ring goes ahead only if all its tests pass. The board then solves again for the families left over.</p></div>
       </div>
     </div>
   </section>
@@ -52,6 +54,7 @@ import NextLink from "../components/NextLink.astro";
 
 <script>
   import { DB, FIXTURES, asPool, fmt, ringText, drawGraph } from "../lib/graph.js";
+  import { icon } from "../lib/icons.js";
 
   const $ = (s: string) => document.querySelector(s) as HTMLElement;
   const SOLVERS = [
@@ -61,9 +64,10 @@ import NextLink from "../components/NextLink.astro";
     ["branch-bound", "Branch and bound", "Rules out every plan that can't win. Proves the best."]
   ];
   const state: any = { poolKey: "pool8", pool: asPool(FIXTURES.pool8), len: 3, p: 0.8, plan: false, solver: "branch-bound", simN: 24, simSeed: 7, results: {}, night: null };
-  const DEFAULT_NOTE = "Rolls every final crossmatch at the pass rate above. A ring goes ahead only if all its tests pass; then the board re-solves for the families left.";
+  const DEFAULT_NOTE = "Rolls every final crossmatch at the pass rate above. A ring goes ahead only if all its tests pass, then the board solves again for the families left.";
   const expectedOf = (rings: number[][]) => rings.reduce((s, r) => s + DB.weightOf(r, state.p, true), 0);
   const tx = (a: number[][]) => a.reduce((s, r) => s + r.length, 0);
+  const kind = (r: number[]) => r.length === 2 ? "swap" : `ring of ${r.length}`;
 
   function runAll() {
     const rings = DB.findRings(state.pool, state.len), w = DB.weights(rings, state.p, state.plan);
@@ -72,11 +76,21 @@ import NextLink from "../components/NextLink.astro";
     state.night = null; renderBoard();
   }
 
+  // empty state: nothing to plan, so say why and offer the two ways out
+  function emptyView() {
+    const ways = [
+      state.len < 3 ? `<button type="button" class="btn small" data-fix="len">Allow rings of 3 families</button>` : "",
+      `<button type="button" class="btn small line" data-fix="sim">Simulate a bigger pool</button>`
+    ].join("");
+    return `<li class="empty">${icon("magnifying-glass", 24)}<b>No swap or ring fits this pool</b><p>None of these donors can give to another family's patient in a closed loop of up to ${state.len} families.</p><div class="actions">${ways}</div></li>`;
+  }
+
   function renderBoard() {
     const res = state.results[state.solver], meta = SOLVERS.find(s => s[0] === state.solver)!, night = state.night;
+    $("#canvas").removeAttribute("aria-busy");
     $("#poolName").textContent = state.pool.name;
     $("#planTitle").textContent = `${meta[1]} plan`;
-    const tag = $("#planTag");
+    const tag = $("#planTag"); tag.hidden = false;
     if (state.solver === "branch-bound") { tag.className = res.optimal ? "tag ok" : "tag bad"; tag.textContent = res.optimal ? `Proven best · ${res.nodes} nodes searched` : "Stopped at the time limit"; }
     else { tag.className = "tag heur"; tag.textContent = "Heuristic · not proven"; }
     drawGraph($("#graph"), state.pool, { rings: night ? night.final : res.chosen, failed: night ? night.failedEdges : [] });
@@ -85,19 +99,21 @@ import NextLink from "../components/NextLink.astro";
     $("#kRings").textContent = res.chosen.length; $("#kAll").textContent = state.rings.length;
     const list = $("#ringList"); list.innerHTML = "";
     if (!night) {
-      if (!res.chosen.length) list.innerHTML = `<li><span>No swap is possible in this pool with rings of up to ${state.len}.</span></li>`;
-      res.chosen.forEach((r: number[]) => list.insertAdjacentHTML("beforeend", `<li><span class="mono">${ringText(r)}</span><span class="mono" style="color:var(--mist)">${r.length}-way · weight ${fmt(DB.weightOf(r, state.p, state.plan))}</span></li>`));
+      if (!res.chosen.length) list.innerHTML = emptyView();
+      res.chosen.forEach((r: number[]) => list.insertAdjacentHTML("beforeend", `<li><span class="mono">${ringText(r)}</span><span class="mono meta">${kind(r)} · weight ${fmt(DB.weightOf(r, state.p, state.plan))}</span></li>`));
     } else {
       night.planned.forEach((r: number[]) => {
         const ok = night.wentAhead.some((x: number[]) => DB.key(x) === DB.key(r));
         list.insertAdjacentHTML("beforeend", `<li class="${ok ? "" : "cut"}"><span class="mono">${ringText(r)}</span><span class="mono">${ok ? "goes ahead" : "cancelled"}</span></li>`);
       });
-      night.rescue.forEach((r: number[]) => list.insertAdjacentHTML("beforeend", `<li class="found"><span class="mono">${ringText(r)}</span><span class="mono">found on re-solve</span></li>`));
+      night.rescue.forEach((r: number[]) => list.insertAdjacentHTML("beforeend", `<li class="found"><span class="mono">${ringText(r)}</span><span class="mono">found on the second solve</span></li>`));
     }
     $("#nightNote").textContent = night
-      ? `${night.failedEdges.length} of ${night.tested} tests failed. ${night.plannedTx} transplants were planned and ${night.aheadTx} went ahead. Re-solving for the families left found ${night.rescueTx} more: ${night.finalTx} in total.`
+      ? `${night.failedEdges.length} of ${night.tested} tests failed. ${night.plannedTx} transplants were planned and ${night.aheadTx} went ahead. Solving again for the families left found ${night.rescueTx} more: ${night.finalTx} in total.`
       : DEFAULT_NOTE;
-    $("#resetNight").hidden = !night; $("#nightBtn").textContent = night ? "Roll the tests again" : "Roll the night-before tests";
+    const nothing = !res.chosen.length;
+    ($("#nightBtn") as HTMLButtonElement).disabled = nothing && !night;
+    $("#resetNight").hidden = !night; $("#nightBtn").textContent = night ? "Roll the tests again" : "Roll the final tests";
     const best = Math.max(...SOLVERS.map(([k]) => state.results[k].value), 1e-12);
     $("#ladder").innerHTML = SOLVERS.map(([k, nm, ds], i) => {
       const r = state.results[k];
@@ -117,7 +133,7 @@ import NextLink from "../components/NextLink.astro";
   }
 
   function renderPoolChips() {
-    const opts = [["trap", "Greedy trap"], ["rvs", "Ring vs swap"], ["pool8", "Week-1 pool"], ["sim", "Simulated"]];
+    const opts = [["trap", "Greedy trap"], ["rvs", "Ring vs swap"], ["pool8", "Week 1 pool"], ["sim", "Simulated"]];
     $("#poolChips").innerHTML = opts.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${state.poolKey === k}" data-pool="${k}">${l}</button>`).join("");
     $("#simControls").hidden = state.poolKey !== "sim"; $("#simNOut").textContent = state.simN;
   }
@@ -136,6 +152,11 @@ import NextLink from "../components/NextLink.astro";
   $("#pRange").addEventListener("change", runAll);
   $("#planFail").addEventListener("change", e => { state.plan = (e.target as HTMLInputElement).checked; runAll(); });
   $("#ladder").addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-solver]"); if (b) { state.solver = b.dataset.solver; state.night = null; renderBoard(); } });
+  $("#ringList").addEventListener("click", e => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-fix]"); if (!b) return;
+    if (b.dataset.fix === "len") { state.len = 3; syncLen(); runAll(); }
+    else { state.simN = 40; ($("#simN") as HTMLInputElement).value = "40"; state.simSeed = Math.floor(Math.random() * 9000) + 1; setPool("sim"); }
+  });
   $("#nightBtn").addEventListener("click", runNight);
   $("#resetNight").addEventListener("click", () => { state.night = null; renderBoard(); });
 

@@ -3,52 +3,54 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NextLink from "../components/NextLink.astro";
 ---
-<Base title="Research" description="When are 3-way kidney exchange rings worth the risk? Results from 20 simulated pools of 100 families, and how the four matching solvers work.">
+<Base title="Research" description="When are kidney exchange rings of three worth the risk? Results from 20 simulated pools of 100 families, and how the four matching solvers work.">
   <PageHead kicker="04 · Research" n="04">
     <Fragment slot="title">When is a third family <em>worth the risk?</em></Fragment>
-    <Fragment slot="lede">Allowing rings of three adds about 21% more transplants when every test passes, but under 4% once 3 in 10 fail. Planning for failures never does worse than staying 2-way. Planning by raw count does, from about a quarter failing.</Fragment>
+    <Fragment slot="lede">Allowing rings of three adds about 21% more transplants when every test passes, but under 4% once 3 in 10 fail. Planning for failures never does worse than swaps alone. Planning by raw count does, from about a quarter failing.</Fragment>
   </PageHead>
 
   <section class="block flush" id="question">
-    <div class="in">
+    <div class="in" data-reveal>
       <div class="panel puzzle">
         <div class="canvas">
           <span class="label">Expected transplants per pool of 100 families</span>
-          <div class="chart"><svg id="qChart" viewBox="0 0 640 340" role="img" aria-label="Expected transplants against the share of final tests that fail"></svg></div>
-          <div class="legend" id="qLegend" style="margin-top:8px"></div>
-          <div style="overflow-x:auto;margin-top:14px"><table class="data" id="qTable"></table></div>
+          <div class="chart"><svg id="qChart" viewBox="0 0 640 340" role="img" aria-label="Expected transplants against the share of final tests that fail"></svg><span class="sk sk-chart"></span></div>
+          <div class="legend" id="qLegend"></div>
+          <div class="table-wrap"><table class="data" id="qTable">
+            {[0, 1, 2, 3, 4, 5].map(() => <tr><td colspan="4"><span class="sk sk-line w-90"></span></td></tr>)}
+          </table></div>
         </div>
         <div class="side cross">
           <span class="label">One ring against one swap</span>
           <h3 class="title">When is the third patient worth the risk?</h3>
-          <p class="note" style="margin:0">The ring happens only if all three tests pass, so it's worth 3p³. The swap needs two passes, so it's worth 2p².</p>
+          <p class="note flush">The ring happens only if all three tests pass, so it's worth 3p³. The swap needs two passes, so it's worth 2p².</p>
           <label class="range" for="qP">Pass rate p <span class="num" id="qPOut"></span><input type="range" id="qP" min="0.4" max="1" step="0.01" value="0.75" /></label>
-          <div class="duel"><div><b id="qRing"></b><span>3-way ring · 3p³</span></div><div><b id="qSwap"></b><span>2-way swap · 2p²</span></div></div>
-          <p id="qVerdict" style="margin:0;color:var(--mist)"></p>
+          <div class="duel"><div><b id="qRing"><span class="sk sk-num"></span></b><span>Ring of three · 3p³</span></div><div><b id="qSwap"><span class="sk sk-num"></span></b><span>Swap · 2p²</span></div></div>
+          <p class="verdict-text" id="qVerdict"></p>
         </div>
       </div>
 
-      <div class="notes">
-        <div><h3>The pools</h3><p>20 simulated pools of 100 families each, built to look like Indian patient pools. No real patient data.</p></div>
-        <div><h3>Two ways to plan</h3><p>By count: take the most planned transplants. For failures: take the most expected transplants, |c|·p<sup>|c|</sup> for each ring c.</p></div>
-        <div><h3>Where it comes from</h3><p>The team's prototype run on 21 Oct 2026, with every pool solved exactly. The numbers are recorded in the project's Plan.md.</p></div>
+      <div class="card-grid three notes">
+        <div class="tile"><h3>The pools</h3><p>20 simulated pools of 100 families each, built to look like Indian patient pools. No real patient data.</p></div>
+        <div class="tile"><h3>Two ways to plan</h3><p>By count: take the most planned transplants. For failures: take the most expected transplants, |c|·p<sup>|c|</sup> for each ring c.</p></div>
+        <div class="tile"><h3>Where it comes from</h3><p>The team's prototype run on 21 Oct 2026, with every pool solved exactly. The numbers are recorded in the project's Plan.md.</p></div>
       </div>
     </div>
   </section>
 
   <section class="block" id="solvers">
-    <div class="in">
+    <div class="in" data-reveal>
       <div class="head">
         <div><span class="label">The solvers</span><h2>Four ways to pick a plan</h2></div>
         <p>Every solver sees the same list of possible swaps and rings. They differ in how hard they look before they stop. All four run on the match board.</p>
       </div>
-      <ol class="steps">
-        <li><span class="n">01</span><div><h3>First come</h3><span class="tag heur">Heuristic</span></div><p>Goes through the rings in the order they became possible as families arrived, and keeps every one that doesn't clash with a ring already kept. It ignores weights, so it's the baseline the other three are measured against.</p></li>
-        <li><span class="n">02</span><div><h3>Greedy</h3><span class="tag heur">Heuristic</span></div><p>Sorts the rings by weight and takes the heaviest one that still fits. On a tie it takes the ring that clashes with the fewest others. Fast and usually good, but it can be trapped, as the Beat greedy puzzle shows.</p></li>
-        <li><span class="n">03</span><div><h3>Local search</h3><span class="tag heur">Heuristic</span></div><p>Starts from greedy's plan, then tries dropping one ring to add up to two better ones, and repeats while the plan keeps improving. It gets out of some traps, but it still can't prove its plan is the best.</p></li>
-        <li><span class="n">04</span><div><h3>Branch and bound</h3><span class="tag ok">Proven best</span></div><p>Searches plans as a tree and cuts any branch whose best possible score can't beat the plan it already has. Two bounds do the cutting, a simple share bound and a tighter Lagrangian one. It stops after 3 seconds; when it finishes first, its plan is proven best.</p></li>
+      <ol class="card-grid two">
+        <li class="tile"><span class="n">01</span><h3>First come</h3><span class="tag heur">Heuristic</span><p>Goes through the rings in the order they became possible as families arrived, and keeps every one that doesn't clash with a ring already kept. It ignores weights, so it's the baseline the other three are measured against.</p></li>
+        <li class="tile"><span class="n">02</span><h3>Greedy</h3><span class="tag heur">Heuristic</span><p>Sorts the rings by weight and takes the heaviest one that still fits. On a tie it takes the ring that clashes with the fewest others. Fast and usually good, but it can be trapped, as the Beat greedy puzzle shows.</p></li>
+        <li class="tile"><span class="n">03</span><h3>Local search</h3><span class="tag heur">Heuristic</span><p>Starts from greedy's plan, then tries dropping one ring to add up to two better ones, and repeats while the plan keeps improving. It gets out of some traps, but it still can't prove its plan is the best.</p></li>
+        <li class="tile"><span class="n">04</span><h3>Branch and bound</h3><span class="tag ok">Proven best</span><p>Searches plans as a tree and cuts any branch whose best possible score can't beat the plan it already has. Two bounds do the cutting, a simple share bound and a tighter Lagrangian one. It stops after 3 seconds. When it finishes first, its plan is proven best.</p></li>
       </ol>
-      <p class="note" style="margin-top:24px">The browser versions are ported from the team's Python solvers and pick the same rings on all 2,436 test solves we compared.</p>
+      <p class="note">The browser versions are ported from the team's Python solvers and pick the same rings on all 2,436 test solves we compared.</p>
     </div>
   </section>
 
@@ -66,18 +68,18 @@ import NextLink from "../components/NextLink.astro";
     let s = "";
     for (let v = 0; v <= 70; v += 10) s += `<line x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end" font-family="var(--f-mono)" font-size="11" fill="var(--mist)">${v}</text>`;
     PROTO.fail.forEach(f => s += `<text x="${x(f)}" y="${H - B + 20}" text-anchor="middle" font-family="var(--f-mono)" font-size="11" fill="var(--mist)">${f}%</text>`);
-    s += `<text x="${(L + W - Rt) / 2}" y="${H - 6}" text-anchor="middle" font-family="var(--f-body)" font-size="12.5" fill="var(--mist)">Final crossmatch tests that fail</text>`;
-    const series = [["two", "2-way only", "var(--mist-2)", "6 5"], ["count", "3-way, planned by count", "var(--coral-soft)", ""], ["aware", "3-way, planned for failures", "var(--teal)", ""]];
+    s += `<text x="${(L + W - Rt) / 2}" y="${H - 6}" text-anchor="middle" font-family="var(--f-body)" font-size="12" fill="var(--mist)">Final crossmatch tests that fail</text>`;
+    const series = [["two", "Swaps only", "var(--mist-2)", "6 5"], ["count", "Rings of three, planned by count", "var(--coral-soft)", ""], ["aware", "Rings of three, planned for failures", "var(--teal)", ""]];
     series.forEach(([k, , c, dash]) => {
       const pts = PROTO.fail.map((f, i) => `${x(f)},${y(PROTO[k][i]).toFixed(1)}`).join(" ");
-      s += dash ? `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${dash}" points="${pts}"/>` : `<polyline class="series" pathLength="1" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" points="${pts}"/>`;
+      s += dash ? `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${dash}" points="${pts}"/>` : `<polyline fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" points="${pts}"/>`;
       PROTO.fail.forEach((f, i) => s += `<circle cx="${x(f)}" cy="${y(PROTO[k][i]).toFixed(1)}" r="3.4" fill="${c}"/>`);
     });
     $("#qChart").innerHTML = s;
     $("#qLegend").innerHTML = series.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
     const pct = (a: number, b: number) => `${a > b ? "+" : ""}${(100 * (a - b) / b).toFixed(1)}%`;
-    $("#qTable").innerHTML = `<tr><th>Tests failing</th><th>2-way</th><th>3-way, failure-aware</th><th>3-way, by count</th></tr>` +
-      PROTO.fail.map((f, i) => `<tr><td>${f}%</td><td class="num">${PROTO.two[i].toFixed(2)}</td><td class="num">${PROTO.aware[i].toFixed(2)} <span style="color:var(--mist)">(${pct(PROTO.aware[i], PROTO.two[i])})</span></td><td class="num">${PROTO.count[i].toFixed(2)} <span style="color:var(--mist)">(${pct(PROTO.count[i], PROTO.two[i])})</span></td></tr>`).join("");
+    $("#qTable").innerHTML = `<tr><th>Tests failing</th><th>Swaps only</th><th>Rings of three, for failures</th><th>Rings of three, by count</th></tr>` +
+      PROTO.fail.map((f, i) => `<tr><td>${f}%</td><td class="num">${PROTO.two[i].toFixed(2)}</td><td class="num">${PROTO.aware[i].toFixed(2)} <span class="muted">(${pct(PROTO.aware[i], PROTO.two[i])})</span></td><td class="num">${PROTO.count[i].toFixed(2)} <span class="muted">(${pct(PROTO.count[i], PROTO.two[i])})</span></td></tr>`).join("");
   }
 
   function updateCrossover() {
