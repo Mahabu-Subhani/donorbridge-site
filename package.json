@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@phosphor-icons/core": "2.1.1",

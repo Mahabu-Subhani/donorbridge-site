@@ -21,6 +21,7 @@ npm run dev       # http://localhost:4321/donorbridge-site/
 npm run build     # static files in dist/
 npm run preview   # serve dist/ locally
 npm run deploy    # build, then publish dist/ to the gh-pages branch
+npm run og        # redraw the link preview card, public/og.png (needs Chrome or Edge)
 ```
 
 ## Where things live
